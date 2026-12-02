@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HANSODER — ربط الأجهزة ولوحة المطور</title>
+  <style>
+    :root {
+      --bg-1: #070b14;
+      --bg-2: #10192d;
+      --panel: rgba(17, 26, 46, 0.88);
+      --panel-2: rgba(10, 16, 29, 0.85);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --love: #fb7185;
+      --ok: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(251, 113, 133, 0.16), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      padding: 24px 16px 64px;
+      overflow-x: hidden;
+      animation: bgShift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 0%; }
+      100% { background-position: 12% 10%, 88% 12%, 50% 85%, 0% 0%; }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); transform: scale(1.18); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shimmerTitle {
+      0% { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.25)); }
+      50% { filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.45)); }
+      100% { filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.3)); }
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .welcome-banner {
+      max-width: 580px;
+      margin: 0 auto 20px;
+      background: linear-gradient(120deg, rgba(251, 113, 133, 0.18), rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 16px 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: floatSoft 3.6s ease-in-out infinite;
+    }
+
+    .heart-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(251, 113, 133, 0.24);
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      animation: floatSoft 2.4s ease-in-out infinite reverse;
+    }
+
+    .welcome-title { font-weight: 700; font-size: 16px; }
+    .welcome-sub { font-size: 13px; color: #e2e8f0; margin-top: 2px; }
+
+    .client-card {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+      animation: popIn 0.55s ease both;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .client-card:hover {
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    .brand { text-align: center; margin-bottom: 22px; }
+    .brand h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--love));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+      animation: shimmerTitle 4s ease-in-out infinite;
+    }
+    .brand p { color: var(--muted); font-size: 14px; }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #e2e8f0; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: var(--panel-2);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    input[type="tel"]::placeholder { color: #94a3b8; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
+      transform: translateY(-1px);
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    button {
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      transition: transform 0.2s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+      filter: brightness(1.06);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-pair-full { width: 100%; }
+
+    .btn-unpair, .btn-del {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.42);
+    }
+
+    .btn-unpair:hover:not(:disabled), .btn-del:hover:not(:disabled) {
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+    }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      display: none;
+      line-height: 1.75;
+    }
+
+    .result-box.show {
+      display: block;
+      animation: popIn 0.4s ease both;
+    }
+
+    .success-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .live-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    .success-greeting {
+      color: #86efac;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .pairing-code {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 4px;
+      user-select: all;
+      animation: floatSoft 2.8s ease-in-out infinite;
+    }
+
+    .unpair-after-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dev-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.65s ease both;
+    }
+
+    .dev-login-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .dev-login-row input { flex: 1; min-width: 220px; margin-bottom: 0; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
+    .tab-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
+    .tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
+
+    .sub-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 10px;
+      animation: popIn 0.3s ease both;
+    }
+
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    .list-item {
+      background: rgba(18, 27, 47, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .list-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(168, 85, 247, 0.38);
+    }
+
+    .list-item strong { display: block; font-size: 15px; margin-bottom: 3px; }
+    .list-item small { color: var(--muted); font-size: 13px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 20px; right: 20px; max-width: 460px; margin: 0 auto;
+      background: #111827; border: 1px solid var(--accent); color: var(--text);
+      padding: 13px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 99; display: none;
+    }
+    .toast.show { display: block; animation: popIn 0.28s ease both; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="welcome-banner">
+      <div class="heart-badge">💖</div>
+      <div>
+        <div class="welcome-title">أهلاً بك يا صديقي، بنحب وجودك معانا!</div>
+        <div class="welcome-sub">ادخل رقمك لربط جهازك بسهولة وأمان.</div>
+      </div>
+    </div>
+
+    <div class="client-card">
+      <div class="brand">
+        <h1>HANSODER</h1>
+        <p>ربط الأجهزة واكتشاف الأوامر المتاحة لك</p>
+      </div>
+
+      <label for="phoneInput">رقم الهاتف (بالرمز الدولي بدون +)</label>
+      <input id="phoneInput" type="tel" placeholder="ادخل رقمك" autocomplete="tel" />
+
+      <button id="pairBtn" class="btn-pair-full" type="button">ربط الجهاز</button>
+
+      <div id="resultBox" class="result-box"></div>
+    </div>
+
+    <div class="dev-section">
+      <h2 style="font-size:18px;margin-bottom:6px;">منطقة المطور</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">أدخل كلمة سر المطور لفتح أدوات الإدارة والتعديل والأجهزة المربوطة.</p>
+
+      <div id="devLoginBox" class="dev-login-row">
+        <input id="devPassInput" type="password" placeholder="أدخل كلمة سر المطور" autocomplete="off" />
+        <button id="devUnlockBtn" type="button">دخول المطور</button>
+      </div>
+
+      <div id="devPanel" class="hidden">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="devicesTab" type="button">الأجهزة المربوطة</button>
+          <button class="tab-btn" data-tab="settingsTab" type="button">إعدادات البوت</button>
+          <button class="tab-btn" data-tab="commandsTab" type="button">الأوامر والتعديل</button>
+          <button class="tab-btn" data-tab="badWordsTab" type="button">الكلمات الممنوعة</button>
+        </div>
+
+        <div id="devicesTab" class="sub-card">
+          <h3 style="margin-bottom:12px;">الأجهزة المربوطة حالياً (خاصة بك فقط)</h3>
+          <div id="devicesList"></div>
+        </div>
+
+        <div id="settingsTab" class="sub-card hidden">
+          <h3 style="margin-bottom:12px;">إعدادات الهوية والنظام</h3>
+          <div class="grid-2">
+            <div>
+              <label>اسم المطور</label>
+              <input id="setDevName" type="text" />
+            </div>
+            <div>
+              <label>رقم المطور</label>
+              <input id="setDevPhone" type="text" />
+            </div>
+            <div>
+              <label>لينك الشات</label>
+              <input id="setDevLink" type="text" />
+            </div>
+            <div>
+              <label>مدينة مواقيت الصلاة</label>
+              <input id="setPrayerCity" type="text" />
+            </div>
+            <div>
+              <label>الدولة</label>
+              <input id="setPrayerCountry" type="text" />
+            </div>
+            <div>
+              <label>مدة الكتم (بالثواني)</label>
+              <input id="setMuteSec" type="number" min="10" />
+            </div>
+          </div>
+          <button id="saveSettingsBtn" type="button">حفظ الإعدادات</button>
+        </div>
+
+        <div id="commandsTab" class="sub-card hidden">
+          <h3 style="margin-bottom:12px;">إضافة أمر جديد</h3>
+          <div class="grid-2">
+            <div>
+              <label>اسم الأمر (بدون نقطة)</label>
+              <input id="newCmdName" type="text" placeholder="مثال: ترحيب" />
+            </div>
+            <div>
+              <label>الفولدر</label>
+              <select id="newCmdFolder">
+                <option value="عامة">عامة</option>
+                <option value="وسائط">وسائط</option>
+                <option value="جروبات">جروبات</option>
+                <option value="اسلاميات">اسلاميات</option>
+                <option value="العاب">العاب</option>
+              </select>
+            </div>
+          </div>
+          <label>رد البوت / وصف الأمر</label>
+          <textarea id="newCmdReply" placeholder="اكتب النص أو الرد المطلوب"></textarea>
+          <button id="addCmdBtn" type="button">إضافة الأمر</button>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+          <h3 style="margin-bottom:12px;">تعديل الأوامر الحالية</h3>
+          <div id="editableCmdsList"></div>
+
+          <h3 style="margin:18px 0 10px;">الأوامر المضافة</h3>
+          <div id="customCmdsList"></div>
+        </div>
+
+        <div id="badWordsTab" class="sub-card hidden">
+          <h3 style="margin-bottom:12px;">إدارة الكلمات الممنوعة</h3>
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <input id="newBadWord" type="text" placeholder="أضف كلمة ممنوعة" style="margin-bottom:0;" />
+            <button id="addBadWordBtn" type="button" style="flex-shrink:0;">إضافة</button>
+          </div>
+          <div id="badWordsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const phoneInput = document.getElementById('phoneInput');
+    const pairBtn = document.getElementById('pairBtn');
+    const resultBox = document.getElementById('resultBox');
+
+    const devPassInput = document.getElementById('devPassInput');
+    const devUnlockBtn = document.getElementById('devUnlockBtn');
+    const devLoginBox = document.getElementById('devLoginBox');
+    const devPanel = document.getElementById('devPanel');
+
+    let statusPollTimer = null;
+
+    function renderConfirmedLinkedState(phone, whatsappName = '') {
+      const params = new URLSearchParams({ phone });
+      if (whatsappName) params.set('name', whatsappName);
+      const commandsUrl = `/commands.html?${params.toString()}`;
+
+      showResult(
+        `<div class="success-header">
+           <span class="live-dot"></span>
+           <div class="success-greeting">تم ربط الجهاز بنجاح مع تحيات المطور هانسودر</div>
+         </div>
+         <div style="font-size:13px;color:#cbd5e1;">الرقم المرتبط والمفعل على السيرفر: <strong>${phone}</strong></div>
+         <div style="margin-top:14px;">
+           <a href="${commandsUrl}" style="display:inline-block;text-decoration:none;padding:12px 18px;border-radius:13px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;">
+             عرض الأوامر الخاصة بك
+           </a>
+         </div>
+         <div class="unpair-after-box">
+           <span style="font-size:13px;color:#cbd5e1;">لو حابب تعمل فصل للجهاز في أي وقت:</span>
+           <button id="afterPairUnpairBtn" class="btn-unpair" type="button">فصل الجهاز</button>
+         </div>`
+      );
+
+      const unpairBtn = document.getElementById('afterPairUnpairBtn');
+      if (unpairBtn) {
+        unpairBtn.addEventListener('click', () => handleUnpairPhone(phone));
+      }
+    }
+
+    async function handleUnpairPhone(phone) {
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      }
+      pairBtn.disabled = true;
+      showResult('جاري فصل الجهاز...');
+
+      try {
+        const clean = String(phone || '').replace(/\D/g, '');
+        const res = await fetch(`/api/sessions/${encodeURIComponent(clean)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) {
+          showResult(`❌ ${data.error || 'تعذر فصل الجهاز.'}`, true);
+        } else {
+          showResult(`✅ ${data.message || 'تم فصل الجهاز بنجاح.'}`);
+        }
+      } catch {
+        showResult('❌ حدث خطأ في الاتصال بالسيرفر.', true);
+      } finally {
+        pairBtn.disabled = false;
+      }
+    }
+
+    async function pollServerConnectionUntilConfirmed(cleanPhone, pairingCode) {
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      }
+
+      const checkOnce = async () => {
+        try {
+          const res = await fetch(`/api/pair-status/${encodeURIComponent(cleanPhone)}`);
+          const data = await res.json();
+          if (res.ok && data.connected) {
+            if (statusPollTimer) {
+              clearInterval(statusPollTimer);
+              statusPollTimer = null;
+            }
+            pairBtn.disabled = false;
+            renderConfirmedLinkedState(cleanPhone, data.whatsappName || '');
+            return true;
+          }
+        } catch {}
+        return false;
+      };
+
+      const alreadyConfirmed = await checkOnce();
+      if (alreadyConfirmed) return;
+
+      showResult(
+        `<div>تم إرسال طلب الربط للرقم <strong>${cleanPhone}</strong>. بانتظار تأكيد اتصال السيرفر...</div>
+         <div class="pairing-code">${pairingCode}</div>
+         <div style="margin-top:8px;font-size:13px;color:#cbd5e1;">أدخل الكود في واتساب (الأجهزة المرتبطة ← ربط جهاز ← الربط برقم الهاتف). بمجرد أن يقرأ السيرفر أن الرقم اتربط فعلاً ستظهر رسالة النجاح وزر الأوامر وخيار فصل الجهاز.</div>`
+      );
+
+      statusPollTimer = setInterval(async () => {
+        await checkOnce();
+      }, 2500);
+    }
+
+    let devKey = '';
+    let stateData = null;
+
+    const toastEl = document.getElementById('toast');
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+
+    function showResult(html, isError = false) {
+      resultBox.classList.add('show');
+      resultBox.style.borderColor = isError
+        ? 'rgba(239, 68, 68, 0.55)'
+        : 'rgba(56, 189, 248, 0.45)';
+      resultBox.innerHTML = html;
+    }
+
+    pairBtn.addEventListener('click', async () => {
+      const cleanPhone = phoneInput.value.trim().replace(/\D/g, '');
+      if (!cleanPhone) {
+        showResult('من فضلك <strong>ادخل رقمك</strong> أولاً.', true);
+        return;
+      }
+      pairBtn.disabled = true;
+      showResult('جاري التحقق من الربط مع السيرفر...');
+
+      try {
+        const res = await fetch('/api/pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: cleanPhone }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          pairBtn.disabled = false;
+          showResult(`❌ ${data.error || 'تعذر ربط الجهاز.'}`, true);
+          return;
+        }
+
+        if (data.alreadyRegistered) {
+          await pollServerConnectionUntilConfirmed(cleanPhone, '');
+        } else {
+          await pollServerConnectionUntilConfirmed(cleanPhone, data.pairingCode || '');
+        }
+      } catch {
+        pairBtn.disabled = false;
+        showResult('❌ حدث خطأ في الاتصال بالسيرفر.', true);
+      }
+    });
+
+    async function devRequest(url, method = 'GET', body = null) {
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-dev-key': devKey,
+        },
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'تعذر تنفيذ الطلب');
+      return json;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['devicesTab', 'settingsTab', 'commandsTab', 'badWordsTab'].forEach((id) => {
+          document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
+        });
+      });
+    });
+
+    function renderAll() {
+      const devList = document.getElementById('devicesList');
+      if (!stateData.sessions.length) {
+        devList.innerHTML = '<small style="color:var(--muted);">لا توجد أجهزة مربوطة حالياً.</small>';
+      } else {
+        devList.innerHTML = stateData.sessions.map((s) => `
+          <div class="list-item">
+            <div>
+              <strong>${s.phone}</strong>
+              <small>${s.connected ? 'متصل الآن' : 'قيد الاتصال'}</small>
+            </div>
+            <button class="btn-del" onclick="disconnectDevice('${s.phone}')">فصل الجهاز</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('setDevName').value = stateData.settings.developerName;
+      document.getElementById('setDevPhone').value = stateData.settings.developerPhone;
+      document.getElementById('setDevLink').value = stateData.settings.developerChatLink;
+      document.getElementById('setPrayerCity').value = stateData.settings.prayerCity;
+      document.getElementById('setPrayerCountry').value = stateData.settings.prayerCountry;
+      document.getElementById('setMuteSec').value = Math.round(stateData.settings.muteDurationMs / 1000);
+
+      const editList = document.getElementById('editableCmdsList');
+      editList.innerHTML = Object.entries(stateData.editableCommands).map(([k, item]) => `
+        <div class="list-item" style="flex-direction:column;align-items:stretch;">
+          <div><strong>${item.label} (${k}) — فولدر: ${item.folder}</strong></div>
+          <input id="edit_${k}" type="text" value="${(item.response || item.description || '').replace(/"/g, '&quot;')}" style="margin-bottom:6px;" />
+          <div><button onclick="saveEditableCmd('${k}')">حفظ التعديل</button></div>
+        </div>
+      `).join('');
+
+      const customList = document.getElementById('customCmdsList');
+      const customEntries = Object.entries(stateData.customCommands || {});
+      customList.innerHTML = customEntries.length
+        ? customEntries.map(([k, item]) => `
+          <div class="list-item">
+            <div>
+              <strong>. ${k} (${item.folder})</strong>
+              <small>${item.reply}</small>
+            </div>
+            <button class="btn-del" onclick="deleteCustomCmd('${k}')">حذف</button>
+          </div>
+        `).join('')
+        : '<small style="color:var(--muted);">لا توجد أوامر مضافة حتى الآن.</small>';
+
+      const bwList = document.getElementById('badWordsList');
+      bwList.innerHTML = (stateData.badWords || []).map((w) => `
+        <div class="list-item">
+          <strong>${w}</strong>
+          <button class="btn-del" onclick="removeBadWord('${encodeURIComponent(w)}')">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    async function loadState() {
+      stateData = await devRequest('/api/dev/state');
+      renderAll();
+    }
+
+    devUnlockBtn.addEventListener('click', async () => {
+      const secret = devPassInput.value.trim();
+      if (!secret) {
+        showToast('أدخل كلمة سر المطور أولاً.');
+        return;
+      }
+      devKey = secret;
+      try {
+        await devRequest('/api/dev/authorize', 'POST');
+        devLoginBox.classList.add('hidden');
+        devPanel.classList.remove('hidden');
+        await loadState();
+        showToast('تم منح الإذن وفتح لوحة المطور.');
+      } catch (err) {
+        devKey = '';
+        showToast(err.message);
+      }
+    });
+
+    window.disconnectDevice = async (phone) => {
+      await devRequest(`/api/sessions/${encodeURIComponent(phone)}`, 'DELETE');
+      await loadState();
+      showToast(`تم فصل الجهاز ${phone}`);
+    };
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      await devRequest('/api/dev/update', 'POST', {
+        type: 'settings',
+        payload: {
+          developerName: document.getElementById('setDevName').value.trim(),
+          developerPhone: document.getElementById('setDevPhone').value.trim(),
+          developerChatLink: document.getElementById('setDevLink').value.trim(),
+          prayerCity: document.getElementById('setPrayerCity').value.trim(),
+          prayerCountry: document.getElementById('setPrayerCountry').value.trim(),
+          muteDurationMs: Number(document.getElementById('setMuteSec').value || 60) * 1000,
+        },
+      });
+      await loadState();
+      showToast('تم حفظ الإعدادات بنجاح.');
+    });
+
+    document.getElementById('addCmdBtn').addEventListener('click', async () => {
+      const name = document.getElementById('newCmdName').value.trim();
+      const folder = document.getElementById('newCmdFolder').value;
+      const reply = document.getElementById('newCmdReply').value.trim();
+      if (!name || !reply) {
+        showToast('أدخل اسم الأمر والرد.');
+        return;
+      }
+      await devRequest('/api/dev/update', 'POST', {
+        type: 'addCustomCommand',
+        payload: { name, folder, reply },
+      });
+      document.getElementById('newCmdName').value = '';
+      document.getElementById('newCmdReply').value = '';
+      await loadState();
+      showToast('تمت إضافة الأمر.');
+    });
+
+    window.saveEditableCmd = async (key) => {
+      const val = document.getElementById(`edit_${key}`).value.trim();
+      await devRequest('/api/dev/update', 'POST', {
+        type: 'editCommand',
+        payload: { key, value: val },
+      });
+      await loadState();
+      showToast('تم حفظ تعديل الأمر.');
+    };
+
+    window.deleteCustomCmd = async (name) => {
+      await devRequest('/api/dev/update', 'POST', {
+        type: 'deleteCustomCommand',
+        payload: { name },
+      });
+      await loadState();
+      showToast('تم حذف الأمر.');
+    };
+
+    document.getElementById('addBadWordBtn').addEventListener('click', async () => {
+      const word = document.getElementById('newBadWord').value.trim();
+      if (!word) return;
+      await devRequest('/api/dev/update', 'POST', {
+        type: 'addBadWord',
+        payload: { word },
+      });
+      document.getElementById('newBadWord').value = '';
+      await loadState();
+      showToast('تمت إضافة الكلمة.');
+    });
+
+    window.removeBadWord = async (encodedWord) => {
+      const word = decodeURIComponent(encodedWord);
+      await devRequest('/api/dev/update', 'POST', {
+        type: 'removeBadWord',
+        payload: { word },
+      });
+      await loadState();
+      showToast('تم حذف الكلمة.');
+    };
+  </script>
+</body>
+</html>

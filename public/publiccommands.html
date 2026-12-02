@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HANSODER — الأوامر</title>
+  <style>
+    :root {
+      --bg-1: #070b14;
+      --bg-2: #10192d;
+      --panel: rgba(17, 26, 46, 0.9);
+      --panel-2: rgba(10, 16, 29, 0.86);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --love: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(251, 113, 133, 0.16), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      padding: 24px 16px 64px;
+      animation: bgShift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 0%; }
+      100% { background-position: 12% 10%, 88% 12%, 50% 85%, 0% 0%; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shimmerTitle {
+      0% { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.25)); }
+      50% { filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.45)); }
+      100% { filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.3)); }
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .user-header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(18px);
+      animation: popIn 0.4s ease both;
+    }
+
+    .wa-name {
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--love));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerTitle 4s ease-in-out infinite;
+    }
+
+    .panel-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+      animation: popIn 0.5s ease both;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: transform 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .section-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      animation: popIn 0.28s ease both;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .cmd-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .cmd-card {
+      background: rgba(18, 27, 47, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.7;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cmd-card:hover {
+      transform: translateX(-4px);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="user-header">
+      <div id="waNameDisplay" class="wa-name">مستخدم واتساب</div>
+    </div>
+
+    <div class="panel-card">
+      <div id="tabsBar" class="tabs"></div>
+      <div id="partContent" class="section-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const PARTS = [
+      {
+        label: 'العامة',
+        title: 'الأوامر العامة',
+        items: [
+          'لو كتبت <strong>. اوامر</strong> هيظهر لك قائمة الفولدرات والأوامر المتاحة.',
+          'لو كتبت <strong>. بنج</strong> هيظهر لك حالة البوت وسرعة استجابته.',
+          'لو كتبت <strong>. وقت</strong> هيظهر لك الوقت والتاريخ الحالي.',
+          'لو كتبت <strong>. احسب [معادلة]</strong> هيظهر لك ناتج العملية الحسابية.',
+          'لو كتبت <strong>. قرعة [أ / ب]</strong> هيختار لك عشوائياً من الخيارات.',
+          'لو كتبت <strong>. اقتباس</strong> هيظهر لك حكمة أو فرفشة.',
+        ],
+      },
+      {
+        label: 'الوسائط',
+        title: 'أوامر الوسائط',
+        items: [
+          'لو بعت صورة أو رديت عليها وكتبت <strong>. ملصق</strong> هيتحول لملصق.',
+          'لو رديت على مقطع صوتي أو ريكورد وكتبت <strong>. استيكر صوت</strong> هيتحول لمقطع صوتي جاهز.',
+        ],
+      },
+      {
+        label: 'الجروبات',
+        title: 'أوامر الجروبات والحماية',
+        items: [
+          'لو كتبت <strong>. حماية تشغيل</strong> أو <strong>. حماية قفل</strong> هتشغل أو تقفل حماية الكلمات الممنوعة في الجروب.',
+          'لو كتبت <strong>. تحذيرات @عضو</strong> هيظهر لك عدد تحذيرات العضو، وبـ <strong>. تصفير @عضو</strong> هيتصفر العداد.',
+          'لو كتبت <strong>. طرد @عضو</strong> أو <strong>. ترقية @عضو</strong> أو <strong>. تخفيض @عضو</strong> هينفذ الإجراء في الجروب.',
+          'لو كتبت <strong>. منشن [رسالة]</strong> هيعمل منشن لأعضاء الجروب.',
+          'لو كتبت <strong>. قفل</strong> أو <strong>. فتح</strong> أو <strong>. رابط</strong> أو <strong>. الجروب</strong> هيتحكم أو يعرض بيانات الجروب.',
+        ],
+      },
+      {
+        label: 'الإسلاميات',
+        title: 'الصلاة والأذكار',
+        items: [
+          'لو كتبت <strong>. صلاة</strong> هتظهر لك مواقيت الصلاة اليوم، وبـ <strong>. صلاة تشغيل / . صلاة قفل</strong> هتتحكم في التذكير.',
+          'لو كتبت <strong>. اذكار تشغيل</strong> أو <strong>. اذكار قفل</strong> هتشغل أو تقفل الأذكار والأدعية.',
+        ],
+      },
+      {
+        label: 'الألعاب',
+        title: 'الألعاب والتسلية',
+        items: [
+          'لو كتبت <strong>. حجر [حجرة/ورقة/مقص]</strong> هتبدأ لعبة حجرة ورقة مقص.',
+          'لو كتبت <strong>. نرد</strong> أو <strong>. عملة</strong> هيرمي النرد أو العملة عشوائياً.',
+          'لو كتبت <strong>. فزورة</strong> هتظهر لك فزورة، وبعدها <strong>. اجابة</strong> هيظهر لك الحل.',
+          'لو كتبت <strong>. تحدي</strong> هيعمل تحدي عشوائي داخل الجروب، وبـ <strong>. نسبة [موضوع]</strong> هيظهر لك نسبة عشوائية.',
+        ],
+      },
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const phone = (params.get('phone') || '').replace(/\D/g, '');
+    const initialName = (params.get('name') || '').trim();
+    const waNameEl = document.getElementById('waNameDisplay');
+
+    if (initialName) {
+      waNameEl.textContent = initialName;
+    } else if (phone) {
+      waNameEl.textContent = phone;
+      fetch(`/api/pair-status/${encodeURIComponent(phone)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.whatsappName) waNameEl.textContent = d.whatsappName;
+        })
+        .catch(() => {});
+    }
+
+    const tabsBar = document.getElementById('tabsBar');
+    const partContent = document.getElementById('partContent');
+
+    function renderPart(index) {
+      const part = PARTS[index] || PARTS[0];
+      partContent.innerHTML = `
+        <div class="section-title">${part.title}</div>
+        <ul class="cmd-list">
+          ${part.items.map((item) => `<li class="cmd-card">✦ ${item}</li>`).join('')}
+        </ul>
+      `;
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === index);
+      });
+    }
+
+    PARTS.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tab-btn ${idx === 0 ? 'active' : ''}`;
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => renderPart(idx));
+      tabsBar.appendChild(btn);
+    });
+
+    renderPart(0);
+  </script>
+</body>
+</html>
