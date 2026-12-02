@@ -1,0 +1,14 @@
+{
+  "name": "wa-pair-bot",
+  "version": "1.0.0",
+  "description": "Multi-session WhatsApp bot using Pairing Code via web UI",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "express": "^4.21.1",
+    "pino": "^9.5.0"
+  }
+}
